@@ -1,0 +1,652 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用户收藏 - 竹韵碳汇通</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- 自定义样式 -->
+  <style>
+    :root {
+      --primary-color: #2e7d32;
+      --secondary-color: #81c784;
+      --accent-color: #ffab00;
+      --dark-color: #1b5e20;
+      --light-color: #f1f8e9;
+      --text-color: #333;
+      --text-light: #666;
+    }
+    
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background-color: #f5f5f5;
+      color: var(--text-color);
+    }
+    
+    /* ======= 顶部导航栏 ======= */
+    header {
+      background: linear-gradient(135deg, #006400 0%, #008000 100%);
+      color: white;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 80, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+    }
+
+    /* 菜单按钮样式 */
+    .menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-right: 20px;
+      display: none;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      margin-right: auto;
+      gap: 15px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+      list-style-type: none;
+      display: flex;
+      gap: 25px;
+      margin-left: auto;
+      padding: 0;
+    }
+
+    nav ul li a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 10px 5px;
+      position: relative;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav ul li a:hover {
+      color: white;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: #a5d6a7;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    nav ul li a.active {
+      color: white;
+    }
+
+    nav ul li a.active::after {
+      width: 100%;
+    }
+
+    /* 返回按钮 */
+    .back-button {
+      color: white;
+      font-size: 1.2rem;
+      margin-right: 1rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    
+    .back-button:hover {
+      color: var(--secondary-color);
+      transform: translateX(-3px);
+      text-decoration: none;
+    }
+    
+    .back-button i {
+      margin-right: 0.5rem;
+    }
+    
+    /* 主体内容 */
+    .main-container {
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    /* 侧边栏 */
+    .sidebar {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      padding: 1.5rem;
+      height: 100%;
+    }
+    
+    .sidebar-title {
+      color: var(--primary-color);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid var(--light-color);
+      display: flex;
+      align-items: center;
+    }
+    
+    .sidebar-title i {
+      margin-right: 0.8rem;
+    }
+    
+    .nav-link {
+      color: var(--text-color);
+      font-weight: 500;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 6px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+    }
+    
+    .nav-link i {
+      margin-right: 0.8rem;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .nav-link:hover, 
+    .nav-link.active {
+      background-color: var(--light-color);
+      color: var(--primary-color);
+      transform: translateX(5px);
+    }
+    
+    .nav-link.active {
+      font-weight: 600;
+      background-color: rgba(46, 125, 50, 0.1);
+    }
+    
+    /* 主内容区 */
+    .main-content {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      padding: 2rem;
+      min-height: 80vh;
+    }
+    
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--light-color);
+    }
+    
+    .page-title {
+      color: var(--primary-color);
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+    }
+    
+    .page-title i {
+      margin-right: 0.8rem;
+    }
+    
+    /* 卡片样式 */
+    .project-card {
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 1.5rem;
+    }
+    
+    .project-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .project-card .card-img-top {
+      height: 180px;
+      object-fit: cover;
+    }
+    
+    .project-card .card-body {
+      padding: 1.25rem;
+    }
+    
+    .project-card .card-title {
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+    
+    .project-card .card-text {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    
+    .project-card .price {
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 1.1rem;
+    }
+    
+    .project-card .badge {
+      background-color: var(--secondary-color);
+      color: white;
+      font-weight: 500;
+    }
+    
+    /* 数据卡片 */
+    .data-card {
+      background-color: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s;
+    }
+    
+    .data-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .data-card .data-title {
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+    
+    .data-card .data-value {
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+    
+    .data-card .data-unit {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    /* 新闻卡片 */
+    .news-card {
+      background-color: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s;
+    }
+    
+    .news-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .news-card .news-title {
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+    
+    .news-card .news-date {
+      color: var(--text-light);
+      font-size: 0.85rem;
+      margin-bottom: 0.8rem;
+    }
+    
+    .news-card .news-summary {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: var(--secondary-color);
+    }
+    
+    .empty-state h4 {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+      margin-bottom: 1.5rem;
+    }
+    
+    /* 响应式调整 */
+    @media (max-width: 992px) {
+      .sidebar {
+        margin-bottom: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: block;
+      }
+      
+      nav {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(135deg, #006400 0%, #008000 100%);
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      
+      nav.active {
+        display: block;
+      }
+      
+      nav ul {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header>
+    <div class="header-container">
+      <!-- 后退按钮：优先返回上一页，同时提供一个备用链接返回会员中心 -->
+      <a class="back-button" href="javascript:history.back()" title="返回上一页">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <div class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="竹韵碳汇通Logo" style="width: 30px; height: 35px;" />
+        <h1>竹韵碳汇通</h1>
+      </div>
+      <button id="menu-toggle" class="menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+      <nav id="main-nav">
+        <ul>
+          <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+          <li><a href="{% url 'project' %}"><i class="fas fa-tree"></i> 碳汇项目</a></li>
+          <li><a href="{% url 'buy_goods' %}"><i class="fas fa-exchange-alt"></i> 交易大厅</a></li>
+          <li><a href="{% url 'ask_center' %}"><i class="fas fa-newspaper"></i> 资讯中心</a></li>
+          <li><a href="{% url 'centerPage_01' %}" class="active"><i class="fas fa-user"></i> 会员中心</a></li>
+          <li><a href="{% url 'customer_page_01' %}"><i class="fas fa-headset"></i> 客服支持</a></li>
+{#          <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</a></li>#}
+            <li><a href="{% url 'login' %}"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <div class="main-container">
+    <div class="container">
+      <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-lg-3">
+          <div class="sidebar">
+            <h3 class="sidebar-title"><i class="fas fa-heart"></i> 用户收藏</h3>
+            <nav class="nav flex-column">
+              <a class="nav-link active" href="#" onclick="showSubPage('carbon')">
+                <i class="fas fa-leaf"></i> 碳汇项目
+              </a>
+              <a class="nav-link" href="#" onclick="showSubPage('forest')">
+                <i class="fas fa-chart-line"></i> 竹林数据
+              </a>
+              <a class="nav-link" href="#" onclick="showSubPage('news')">
+                <i class="fas fa-newspaper"></i> 最新资讯
+              </a>
+            </nav>
+          </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-lg-9">
+          <div class="main-content">
+            <!-- 碳汇项目 -->
+            <div id="carbon" class="sub-page">
+              <div class="page-header">
+                <h2 class="page-title"><i class="fas fa-leaf"></i> 收藏的碳汇项目</h2>
+                <div class="btn-group">
+                  <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-sort"></i> 排序</button>
+                  <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-filter"></i> 筛选</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 col-lg-4">
+                  <div class="card project-card">
+                    <img src="{% static 'img/image01.png' %}" class="card-img-top" alt="竹林A">
+                    <div class="card-body">
+                      <h5 class="card-title">福建厦门</h5>
+                      <p class="card-text">位于福建竹林碳汇</p>
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="price">15.4万碳汇总量（吨）</span>
+                        <span class="badge">认证项目</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                  <div class="card project-card">
+                    <img src="{% static 'img/image02.png' %}" class="card-img-top" alt="竹林B">
+                    <div class="card-body">
+                      <h5 class="card-title">四川都江堰</h5>
+                      <p class="card-text">位于四川森林保护</p>
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="price">12.8万碳汇总量（吨）</span>
+                        <span class="badge">认证项目</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h4>暂无更多收藏项目</h4>
+                <p>您可以在碳汇项目页面收藏感兴趣的项目</p>
+                <a href="{% url 'project' %}" class="btn btn-primary">
+                  <i class="fas fa-search"></i> 浏览碳汇项目
+                </a>
+              </div>
+            </div>
+
+            <!-- 竹林数据 -->
+            <div id="forest" class="sub-page" style="display: none;">
+              <div class="page-header">
+                <h2 class="page-title"><i class="fas fa-chart-line"></i> 收藏的竹林数据</h2>
+                <div class="btn-group">
+                  <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-download"></i> 导出数据</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 col-lg-4">
+                  <div class="data-card">
+                    <img src="https://img.tukuppt.com/photo-big/21/78/69/9765bb3f3d7d8f76342.jpg" class="img-fluid rounded mb-3" alt="安吉竹林">
+                    <h5 class="data-title">安吉竹林2023数据</h5>
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <div class="data-value">12.5</div>
+                        <div class="data-unit">碳储量 (吨/亩)</div>
+                      </div>
+                      <div>
+                        <div class="data-value">8.2%</div>
+                        <div class="data-unit">年增长率</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                  <div class="data-card">
+                    <img src="https://pic.nximg.cn/file/20221027/23630111_153850345123_2.jpg" class="img-fluid rounded mb-3" alt="临安竹林">
+                    <h5 class="data-title">临安竹林2023数据</h5>
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <div class="data-value">14.2</div>
+                        <div class="data-unit">碳储量 (吨/亩)</div>
+                      </div>
+                      <div>
+                        <div class="data-value">9.5%</div>
+                        <div class="data-unit">年增长率</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                  <div class="data-card">
+                    <img src="https://pic.616pic.com/phototwo/00/06/84/61975fea6bcac1427.jpg" class="img-fluid rounded mb-3" alt="德清竹林">
+                    <h5 class="data-title">德清竹林2023数据</h5>
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <div class="data-value">11.8</div>
+                        <div class="data-unit">碳储量 (吨/亩)</div>
+                      </div>
+                      <div>
+                        <div class="data-value">7.3%</div>
+                        <div class="data-unit">年增长率</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 最新资讯 -->
+            <div id="news" class="sub-page" style="display: none;">
+              <div class="page-header">
+                <h2 class="page-title"><i class="fas fa-newspaper"></i> 收藏的最新资讯</h2>
+                <div class="btn-group">
+                  <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-rss"></i> 订阅</button>
+                </div>
+              </div>
+
+              <div class="news-card">
+                <h4 class="news-title">浙江省发布竹林碳汇交易新政策</h4>
+                <div class="news-date"><i class="far fa-calendar-alt me-2"></i>2023-11-15</div>
+                <p class="news-summary">浙江省林业局近日发布关于促进竹林碳汇交易的新政策，将进一步简化交易流程，降低交易成本，提高竹林碳汇项目的经济收益。新政策明确了对竹林碳汇项目的补贴标准，并建立了碳汇交易绿色通道...</p>
+                <div class="text-end">
+                  <button class="btn btn-sm btn-outline-primary">阅读全文 <i class="fas fa-arrow-right"></i></button>
+                </div>
+              </div>
+
+              <div class="news-card">
+                <h4 class="news-title">安吉县竹林碳汇项目年增收超千万</h4>
+                <div class="news-date"><i class="far fa-calendar-alt me-2"></i>2023-10-28</div>
+                <p class="news-summary">据统计，安吉县通过竹林碳汇交易已为当地竹农带来超过1000万元的额外收入。该县竹林碳汇项目覆盖面积达10万亩，年碳汇量超过5万吨，成为当地农民增收的新途径...</p>
+                <div class="text-end">
+                  <button class="btn btn-sm btn-outline-primary">阅读全文 <i class="fas fa-arrow-right"></i></button>
+                </div>
+              </div>
+
+              <div class="news-card">
+                <h4 class="news-title">全国首个竹林碳汇交易平台正式上线</h4>
+                <div class="news-date"><i class="far fa-calendar-alt me-2"></i>2023-09-12</div>
+                <p class="news-summary">由浙江省牵头建设的全国首个专业化竹林碳汇交易平台今日正式投入运营。该平台将实现竹林碳汇项目的全流程数字化管理，包括项目申报、监测、核证和交易等功能...</p>
+                <div class="text-end">
+                  <button class="btn btn-sm btn-outline-primary">阅读全文 <i class="fas fa-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS 和 Popper.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+  <!-- 自定义JS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 默认显示碳汇项目
+      showSubPage('carbon');
+
+      // 移动端菜单切换
+      const menuToggle = document.getElementById('menu-toggle');
+      const mainNav = document.getElementById('main-nav');
+
+      if (menuToggle) {
+        menuToggle.addEventListener('click', function() {
+          mainNav.classList.toggle('active');
+        });
+      }
+    });
+
+    // 页面切换逻辑
+    function showSubPage(pageId) {
+      // 隐藏所有子页面
+      document.querySelectorAll('.sub-page').forEach(page => {
+        page.style.display = 'none';
+      });
+
+      // 显示目标子页面
+      document.getElementById(pageId).style.display = 'block';
+
+      // 更新导航激活状态
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+      });
+
+      document.querySelector(`.nav-link[onclick="showSubPage('${pageId}')"]`).classList.add('active');
+    }
+  </script>
+</body>
+</html>

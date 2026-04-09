@@ -1,0 +1,488 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能客服 - 竹韵碳汇通</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- 自定义样式 -->
+  <style>
+    :root {
+      --primary-color: #2e7d32;
+      --primary-light: #81c784;
+      --primary-dark: #1b5e20;
+      --accent-color: #ffab00;
+      --text-color: #333;
+      --text-light: #666;
+      --bg-color: #f5f7fa;
+      --card-color: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .chat-app {
+      width: 100%;
+      max-width: 900px;
+      height: 90vh;
+      max-height: 800px;
+      background-color: var(--card-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+      position: relative;
+    }
+    
+    .back-button {
+      color: white;
+      font-size: 20px;
+      margin-right: 15px;
+      text-decoration: none;
+      transition: transform 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: transparent;
+    }
+    
+    .back-button:hover {
+      transform: translateX(-3px);
+      background-color: transparent;
+    }
+    
+    .chat-header i {
+      font-size: 24px;
+      margin-right: 12px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .chat-title {
+      font-weight: 600;
+      font-size: 18px;
+      flex: 1;
+    }
+    
+    .chat-status {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background-color: #4caf50;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    
+    .chat-messages {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      background-color: rgba(245, 247, 250, 0.6);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .message-container {
+      display: flex;
+      margin-bottom: 20px;
+      flex-direction: column;
+    }
+    
+    .message {
+      max-width: 75%;
+      padding: 15px 20px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .customer-message {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+      border-bottom-right-radius: 5px;
+      margin-left: 15%;
+    }
+    
+    .support-message {
+      align-self: flex-start;
+      background-color: white;
+      color: var(--text-color);
+      border-bottom-left-radius: 5px;
+      margin-right: 15%;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .message-time {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 6px;
+      align-self: flex-end;
+      opacity: 0.8;
+    }
+    
+    .customer-container .message-time {
+      align-self: flex-end;
+    }
+    
+    .support-container .message-time {
+      align-self: flex-start;
+    }
+    
+    .chat-input-container {
+      padding: 20px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      background-color: white;
+    }
+    
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+    }
+    
+    .chat-input {
+      flex: 1;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 24px;
+      padding: 14px 20px;
+      font-size: 15px;
+      resize: none;
+      outline: none;
+      transition: all 0.3s;
+      max-height: 150px;
+      min-height: 50px;
+      line-height: 1.5;
+      background-color: rgba(245, 247, 250, 0.8);
+    }
+    
+    .chat-input:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.3);
+    }
+    
+    .send-button {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+      border: none;
+      margin-left: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(46, 125, 50, 0.2);
+    }
+    
+    .send-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(46, 125, 50, 0.3);
+    }
+    
+    .send-button:active {
+      transform: translateY(0);
+    }
+    
+    .welcome-message {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--text-light);
+      font-size: 15px;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      background-color: white;
+      border-radius: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--text-light);
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: typingAnimation 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dot:nth-child(1) {
+      animation-delay: 0s;
+    }
+    
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typingAnimation {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+    
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+      .chat-app {
+        height: 95vh;
+        max-height: none;
+        border-radius: 0;
+      }
+      
+      .message {
+        max-width: 85%;
+      }
+      
+      .customer-message {
+        margin-left: 5%;
+      }
+      
+      .support-message {
+        margin-right: 5%;
+      }
+      
+      .back-button {
+        margin-right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-app">
+    <div class="chat-header">
+      <!-- 后退按钮：返回上一页（通常为会员中心） -->
+      <a class="back-button" href="javascript:history.back()" title="返回上一页">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <i class="fas fa-headset"></i>
+      <div class="chat-title">竹韵碳汇通智能客服</div>
+      <div class="chat-status">
+        <span class="status-dot"></span>
+        <span>在线</span>
+      </div>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages">
+      <div class="welcome-message">
+        您好！我是竹韵碳汇通的智能客服，随时为您解答关于碳汇交易的问题。
+      </div>
+    </div>
+    
+    <div class="chat-input-container">
+      <div class="input-box">
+        <textarea class="chat-input" id="chat-input" placeholder="请输入您的问题..." rows="1"></textarea>
+        <button class="send-button" id="send-btn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义JS -->
+  <script>
+    // 预设问答对
+    const qaPairs = {
+      "你好": "您好！我是竹韵碳汇通的智能客服，请问有什么可以帮您？",
+      "您好": "您好！很高兴为您服务。我是竹韵碳汇通的智能助手，请问您想了解哪方面的信息？",
+      "hi": "您好！欢迎咨询竹韵碳汇通。我是智能客服小竹，请问您需要什么帮助？",
+      "hello": "Hello！欢迎来到竹韵碳汇通。我是AI客服助手，请问有什么可以帮您解答的？",
+      "我想了解一下竹林碳汇项目的具体交易流程": "感谢您的咨询！竹林碳汇交易流程主要分为以下几个步骤：\n\n1. 注册成为平台会员\n2. 完成实名认证\n3. 浏览碳汇项目并选择意向项目\n4. 提交购买申请\n5. 支付交易款项\n6. 完成碳汇权属转移\n\n您需要更详细的哪个环节说明呢？",
+      "交易流程": "竹林碳汇交易流程包括：\n\n• 会员注册 → 实名认证 → 项目选择\n• 购买申请 → 支付款项 → 权属转移\n\n每个步骤都有详细指引，您想了解哪个具体环节？",
+      "如何注册": "注册流程简单便捷：\n\n1️⃣ 访问官网点击注册按钮\n2️⃣ 填写基本信息（手机号、密码等）\n3️⃣ 完成手机验证\n4️⃣ 设置交易密码\n5️⃣ 完成实名认证\n\n完成注册后即可浏览碳汇项目。",
+      "支付方式": "我们支持多种便捷支付方式：\n\n• 银行转账（支持各大商业银行）\n• 支付宝/微信支付\n• 银联在线支付\n\n💡 单笔交易限额：\n普通会员5万元 | VIP会员50万元",
+      "手续费": "平台收费标准透明：\n\n💰 买家手续费：0.5%\n💰 卖家手续费：1%\n\nVIP会员可享受手续费折扣优惠，最高可达50%优惠。",
+      "联系方式": "您可以通过以下方式联系我们：\n\n📞 客服热线：19102350294（工作日9:00-18:00）\n📧 客服邮箱：3305271932@qq.com\n📍 线下网点：四川省聚府路6号",
+      "谢谢": "不客气！😊 如果还有其他问题，随时欢迎咨询。祝您生活愉快！",
+      "感谢": "很高兴能为您服务！✨ 如有其他问题，请随时联系我们。"
+    };
+
+    // 获取DOM元素
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // 自动调整输入框高度
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+    });
+    
+    // 发送消息功能
+    function sendMessage() {
+      const message = chatInput.value.trim();
+      if (message) {
+        // 添加用户消息
+        addMessage(message, 'customer');
+        
+        // 清空输入框
+        chatInput.value = '';
+        chatInput.style.height = '50px';
+        
+        // 显示"正在输入"指示器
+        showTypingIndicator();
+        
+        // 模拟客服思考时间后回复
+        setTimeout(() => {
+          removeTypingIndicator();
+          const reply = getReply(message);
+          addMessage(reply, 'support');
+        }, 1000 + Math.random() * 1000);
+      }
+    }
+    
+    // 添加消息到聊天窗口
+    function addMessage(text, sender) {
+      // 创建消息容器
+      const container = document.createElement('div');
+      container.className = `message-container ${sender}-container`;
+      
+      // 创建消息气泡
+      const messageBubble = document.createElement('div');
+      messageBubble.className = `message ${sender}-message`;
+      messageBubble.textContent = text;
+      
+      // 创建时间戳
+      const timeStamp = document.createElement('div');
+      timeStamp.className = 'message-time';
+      timeStamp.textContent = formatTime(new Date());
+      
+      // 组装元素
+      container.appendChild(messageBubble);
+      container.appendChild(timeStamp);
+      chatMessages.appendChild(container);
+      
+      // 滚动到底部
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // 显示"正在输入"指示器
+    function showTypingIndicator() {
+      const typing = document.createElement('div');
+      typing.className = 'typing-indicator';
+      typing.id = 'typing-indicator';
+      
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'typing-dot';
+        typing.appendChild(dot);
+      }
+      
+      chatMessages.appendChild(typing);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // 移除"正在输入"指示器
+    function removeTypingIndicator() {
+      const typing = document.getElementById('typing-indicator');
+      if (typing) {
+        typing.remove();
+      }
+    }
+    
+    // 格式化时间
+    function formatTime(date) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    // 获取回复内容
+    function getReply(question) {
+      question = question.toLowerCase();
+      
+      // 检查是否有完全匹配的问题
+      for (const [q, a] of Object.entries(qaPairs)) {
+        if (question === q.toLowerCase()) {
+          return a;
+        }
+      }
+      
+      // 检查是否包含关键词
+      for (const [q, a] of Object.entries(qaPairs)) {
+        if (question.includes(q.toLowerCase())) {
+          return a;
+        }
+      }
+      
+      // 默认回复
+      return "感谢您的咨询！关于您的问题，我们的客服专员会尽快回复您。\n\n您可以尝试以下常见问题：\n• 如何注册会员\n• 交易流程说明\n• 支持的支付方式\n• 手续费标准\n\n或者更具体地描述您的问题，我将更好地为您解答。";
+    }
+    
+    // 绑定发送事件
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    
+    // 初始欢迎消息
+    setTimeout(() => {
+      addMessage("您好！我是竹韵碳汇通的智能客服小竹，随时为您解答关于碳汇交易、项目咨询和账户管理等问题。请问有什么可以帮您？", 'support');
+    }, 800);
+  </script>
+</body>
+</html>

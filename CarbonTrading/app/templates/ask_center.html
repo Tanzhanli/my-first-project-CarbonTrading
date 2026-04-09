@@ -1,0 +1,876 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竹韵碳汇通 - 咨询中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e6f4e6, #c2e0c2);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 100, 0, 0.15);
+            overflow: hidden;
+        }
+
+        /* 新增的顶部导航栏样式 */
+        header {
+            background: linear-gradient(135deg, #006400 0%, #008000 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0, 80, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1600px; /* 与容器宽度一致 */
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            height: 60px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-right: 20px;
+            display: none; /* 默认隐藏，在移动端显示 */
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-right: auto;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        nav ul {
+            list-style-type: none;
+            display: flex;
+            gap: 25px;
+            margin-left: auto;
+        }
+
+        nav ul li a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 5px;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav ul li a:hover {
+            color: white;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: #a5d6a7;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        nav ul li a.active {
+            color: white;
+        }
+
+        nav ul li a.active::after {
+            width: 100%;
+            background: #ffd700;
+        }
+        
+        /* 背景分割样式 */
+        .split-background {
+            position: relative;
+            min-height: 400px;
+            padding: 0 30px 30px;
+        }
+        
+        .bg-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: url('https://images.unsplash.com/photo-1516214104703-d870798883c5?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 0;
+        }
+        
+        .bg-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #2c7a45;
+            z-index: 0;
+        }
+        
+        .content-title {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 50px 0 30px;
+        }
+        
+        .content-title h1 {
+            font-size: 48px;
+            color: white;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        /* 内容区域 */
+        .content-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: -80px auto 0;
+            padding: 0 0 30px;
+        }
+        
+        .detail-container {
+            display: flex;
+            gap: 30px;
+            background: transparent;
+            padding: 0;
+            border-radius: 15px;
+        }
+        
+        /* 左侧导航栏样式 */
+        .news-nav {
+            flex: 0 0 250px;
+            background: #2c7a45;
+            border-radius: 12px;
+            padding: 20px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-title {
+            text-align: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .nav-title h2 {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .nav-category {
+            list-style: none;
+            padding: 0 20px;
+        }
+        
+        .nav-category li {
+            margin-bottom: 15px;
+        }
+        
+        .nav-category a {
+            display: block;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .nav-category a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .nav-category a.active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(10px);
+        }
+        
+        .nav-category a.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: #ffd700;
+        }
+        
+        /* 内容区域样式 */
+        .content-panel {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+        
+        .panel-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .panel-header h2 {
+            font-size: 28px;
+            color: #2c7a45;
+            font-weight: 700;
+        }
+        
+        /* 新闻列表样式 */
+        .news-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        .news-article {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+        
+        .news-article:hover {
+            background: #f0f8f0;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .news-img {
+            flex: 0 0 200px;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .news-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .news-article:hover .news-img img {
+            transform: scale(1.05);
+        }
+        
+        .news-content {
+            flex: 1;
+        }
+        
+        .news-content h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+            transition: color 0.3s ease;
+        }
+        
+        .news-article:hover .news-content h3 {
+            color: #2c7a45;
+        }
+        
+        .news-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            color: #777;
+            font-size: 14px;
+        }
+        
+        .news-author {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .news-date {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .news-excerpt {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        /* 行业动态样式 */
+        .industry-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        .industry-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+        
+        .industry-item:hover {
+            background: #f0f8f0;
+            transform: translateY(-3px);
+        }
+        
+        .industry-icon {
+            flex: 0 0 60px;
+            height: 60px;
+            background: #2c7a45;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .industry-content {
+            flex: 1;
+        }
+        
+        .industry-content h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        /* 政策导向样式 */
+        .policy-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .policy-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border-left: 4px solid #2c7a45;
+        }
+        
+        .policy-card:hover {
+            background: #f0f8f0;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .policy-card h3 {
+            font-size: 18px;
+            color: #2c7a45;
+            margin-bottom: 10px;
+        }
+        
+        .policy-card p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .policy-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #777;
+            font-size: 14px;
+        }
+        
+        /* 数据合集样式 */
+        .data-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .data-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .data-card:hover {
+            background: #f0f8f0;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .data-icon {
+            font-size: 36px;
+            color: #2c7a45;
+            margin-bottom: 15px;
+        }
+        
+        .data-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c7a45;
+            margin-bottom: 5px;
+        }
+        
+        .data-label {
+            color: #555;
+            font-size: 16px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .detail-container {
+                flex-direction: column;
+            }
+            
+            .news-nav {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            nav ul {
+                gap: 15px;
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 60px 15px 15px;
+            }
+            
+            .menu-btn {
+                display: block;
+            }
+            
+            nav {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                width: 100%;
+                background: linear-gradient(135deg, #006400 0%, #008000 100%);
+                padding: 20px 0;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+            
+            nav.active {
+                display: block;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                padding: 0 20px;
+            }
+            
+            nav ul li a {
+                padding: 12px 15px;
+                border-radius: 5px;
+            }
+            
+            .news-article, .industry-item {
+                flex-direction: column;
+            }
+            
+            .news-img {
+                flex: 0 0 auto;
+                width: 100%;
+                height: 200px;
+            }
+            
+            .content-title h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 新的顶部导航栏 -->
+    <header>
+        <div class="header-container">
+            <!-- 移动端菜单按钮（添加了id和图标） -->
+            <button class="menu-btn" id="menu-toggle"><i class="fas fa-bars"></i></button>
+            <div class="logo">
+                <!-- 使用 Django 静态文件标签引用 logo 图片 -->
+                <img src="{% static 'img/logo.png' %}" alt="竹韵碳汇通Logo" style="width: 30px; height: 35px;" />
+                <h1>竹韵碳汇通</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="{% url 'project' %}"><i class="fas fa-tree"></i> 碳汇项目</a></li>
+                    <li><a href="{% url 'buy_goods' %}"><i class="fas fa-exchange-alt"></i> 交易大厅</a></li>
+                    <li><a href="{% url 'ask_center' %}" class="active"><i class="fas fa-newspaper"></i> 咨询中心</a></li>
+                    <li><a href="{% url 'centerPage_01' %}"><i class="fas fa-user"></i> 会员中心</a></li>
+                    <li><a href="{% url 'customer_page_01' %}"><i class="fas fa-headset"></i> 客服支持</a></li>
+                    <!-- 退出按钮：需确保 'logout' URL 已配置，并建议使用 POST 方式以避免 CSRF 问题，此处仅作演示 -->
+{#                    <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</a></li>#}
+                    <li><a href="{% url 'login' %}"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 背景分割区域 -->
+        <div class="split-background">
+            <div class="bg-top"></div>
+            <div class="bg-bottom"></div>
+            <div class="content-title">
+                <h1>咨询中心</h1>
+            </div>
+
+            <!-- 内容容器 -->
+            <div class="content-container">
+                <div class="detail-container">
+                    <!-- 左侧导航栏 -->
+                    <div class="news-nav">
+                        <div class="nav-title">
+                            <h2>竹韵碳汇通</h2>
+                        </div>
+                        <ul class="nav-category">
+                            <li><a class="active" data-target="news">新闻咨询</a></li>
+                            <li><a data-target="industry">行业动态</a></li>
+                            <li><a data-target="policy">政策导向</a></li>
+                            <li><a data-target="data">数据合集</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- 右侧内容区域 -->
+                    <div class="content-panel">
+                        <!-- 新闻咨询内容 -->
+                        <div id="news" class="panel-content">
+                            <div class="panel-header">
+                                <h2>最新碳汇资讯</h2>
+                            </div>
+
+                            <div class="news-list">
+                                <!-- 新闻条目 1 -->
+                                <article class="news-article">
+                                    <div class="news-img">
+                                        <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=1474&auto=format&fit=crop" alt="竹林碳汇项目">
+                                    </div>
+                                    <div class="news-content">
+                                        <a href="https://www.zafu.edu.cn/info/1012/111770.htm"><h3>竹林碳汇项目助力乡村振兴，年吸收二氧化碳超百万吨</h3></a>
+                                        <div class="news-meta">
+                                            <span class="news-author"><i class="fas fa-user"></i> 陈胜伟</span>
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/1/20</span>
+                                        </div>
+                                        <p class="news-excerpt">我国南方地区竹林碳汇项目成效显著，通过科学管理和碳汇交易机制，不仅有效吸收二氧化碳，还为当地农民创造了可观收入...</p>
+                                    </div>
+                                </article>
+
+                                <!-- 新闻条目 2 -->
+                                <article class="news-article">
+                                    <div class="news-img">
+                                        <img src="https://images.unsplash.com/photo-1604999565976-8913ad2ddb7c?q=80&w=1521&auto=format&fit=crop" alt="碳汇交易市场">
+                                    </div>
+                                    <div class="news-content">
+                                        <a href="https://app.xinhuanet.com/news/article.html?articleId=094106dcd612d3f1e77e263496bc64f4"><h3>2024年碳汇交易市场迎来新机遇，交易额预计突破50亿元</h3></a>
+                                        <div class="news-meta">
+                                            <span class="news-author"><i class="fas fa-user"></i> 张伟</span>
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/5/25</span>
+                                        </div>
+                                        <p class="news-excerpt">随着国家双碳政策的深入推进，碳汇交易市场持续升温。专家预测，2024年我国碳汇交易额将突破50亿元，竹林碳汇项目成为市场新宠...</p>
+                                    </div>
+                                </article>
+
+                                <!-- 新闻条目 3 -->
+                                <article class="news-article">
+                                    <div class="news-img">
+                                        <img src="https://images.unsplash.com/photo-1504813184591-01572f98c85f?q=80&w=1471&auto=format&fit=crop" alt="碳汇政策">
+                                    </div>
+                                    <div class="news-content">
+                                        <a href="https://www.forestry.gov.cn/c/www/gkgfxwj/300215.jhtml"><h3>国家林业局办公室关于印发《碳汇造林技术规定（试行）》和《碳汇造林检查验收办法（试行）》的通知</h3></a>
+                                        <div class="news-meta">
+                                            <span class="news-author"><i class="fas fa-user"></i> 林业局</span>
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2016年05月18日</span>
+                                        </div>
+                                        <p class="news-excerpt">碳汇造林与普通造林相比，更加突出了森林的碳汇功能，在造林地选择、基线调查、碳汇计量与监测...</p>
+                                    </div>
+                                </article>
+
+                                <!-- 新闻条目 4 -->
+                                <article class="news-article">
+                                    <div class="news-img">
+                                        <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1470&auto=format&fit=crop" alt="碳汇数据">
+                                    </div>
+                                    <div class="news-content">
+                                       <a href="https://www.docin.com/p-4919381331.html"><h3>2026-2030中国林业碳汇市场发展规划与前景趋势发展报告</h3></a>
+                                        <div class="news-meta">
+                                            <span class="news-author"><i class="fas fa-user"></i> 赵强</span>
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2025/11/18</span>
+                                        </div>
+                                        <p class="news-excerpt">在双碳战略目标引领下，中国林业碳汇市场正迎来历史性战略机遇，预计到2030年全国林业碳汇年交易规模有望突破500亿元...</p>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+
+                        <!-- 行业动态内容 -->
+                        <div id="industry" class="panel-content" style="display:none;">
+                            <div class="panel-header">
+                                <h2>行业动态</h2>
+                            </div>
+
+                            <div class="industry-list">
+                                <div class="industry-item">
+                                    <div class="industry-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="industry-content">
+                                        <h3>碳汇交易市场持续升温，企业需求激增</h3>
+                                        <p>2024年第一季度，碳汇交易市场呈现爆发式增长，企业购买碳汇的需求同比增长45%，竹林碳汇项目成为最受欢迎的投资选择。</p>
+                                        <div class="news-meta">
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/5/28</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="industry-item">
+                                    <div class="industry-icon">
+                                        <i class="fas fa-leaf"></i>
+                                    </div>
+                                    <div class="industry-content">
+                                        <h3>竹林碳汇认证标准升级，提升项目质量</h3>
+                                        <p>国际碳汇认证机构发布新版竹林碳汇认证标准，新增多项监测指标，提高项目质量要求，推动行业向高质量发展。</p>
+                                        <div class="news-meta">
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/5/22</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="industry-item">
+                                    <div class="industry-icon">
+                                        <i class="fas fa-handshake"></i>
+                                    </div>
+                                    <div class="industry-content">
+                                        <h3>碳汇交易平台合作签约，共建绿色金融生态</h3>
+                                        <p>国内三大碳汇交易平台签署战略合作协议，共建统一交易规则和数据标准，推动碳汇市场规范化发展，打造绿色金融生态圈。</p>
+                                        <div class="news-meta">
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/5/15</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="industry-item">
+                                    <div class="industry-icon">
+                                        <i class="fas fa-globe-asia"></i>
+                                    </div>
+                                    <div class="industry-content">
+                                        <h3>亚洲碳汇论坛成功举办，共商绿色发展</h3>
+                                        <p>第六届亚洲碳汇论坛在上海成功举办，来自20多个国家的专家和企业代表共同探讨碳汇市场发展趋势和技术创新，达成多项合作意向。</p>
+                                        <div class="news-meta">
+                                            <span class="news-date"><i class="far fa-calendar"></i> 2024/5/10</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 政策导向内容 -->
+                        <div id="policy" class="panel-content" style="display:none;">
+                            <div class="panel-header">
+                                <h2>政策导向</h2>
+                            </div>
+
+                            <div class="policy-list">
+                                <div class="policy-card">
+                                    <h3>《国家林业碳汇项目管理办法》正式实施</h3>
+                                    <p>该办法明确了林业碳汇项目的申报、审核、监测和交易流程，规范了市场秩序，为碳汇项目开发提供了政策保障。</p>
+                                    <div class="policy-meta">
+                                        <span>发布日期：2024-05-15</span>
+                                        <span>来源：国家林业局</span>
+                                    </div>
+                                </div>
+
+                                <div class="policy-card">
+                                    <h3>财政部出台碳汇交易税收优惠政策</h3>
+                                    <p>对符合条件的碳汇交易收入实行减免税政策，鼓励企业积极参与碳汇交易，推动绿色低碳发展。</p>
+                                    <div class="policy-meta">
+                                        <span>发布日期：2024-04-28</span>
+                                        <span>来源：财政部</span>
+                                    </div>
+                                </div>
+
+                                <div class="policy-card">
+                                    <h3>生态环境部发布《碳汇项目监测技术规范》</h3>
+                                    <p>规范明确了碳汇项目的监测方法、数据采集要求和质量控制标准，确保碳汇量计算的科学性和准确性。</p>
+                                    <div class="policy-meta">
+                                        <span>发布日期：2024-04-10</span>
+                                        <span>来源：生态环境部</span>
+                                    </div>
+                                </div>
+
+                                <div class="policy-card">
+                                    <h3>国家发改委：将竹林碳汇纳入绿色金融支持范围</h3>
+                                    <p>竹林碳汇项目将享受绿色信贷、绿色债券等金融支持政策，推动竹林碳汇项目规模化发展。</p>
+                                    <div class="policy-meta">
+                                        <span>发布日期：2024-03-22</span>
+                                        <span>来源：国家发改委</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 数据合集内容 -->
+                        <div id="data" class="panel-content" style="display:none;">
+                            <div class="panel-header">
+                                <h2>竹韵碳汇通数据合集</h2>
+                            </div>
+
+                            <div class="data-container">
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-tree"></i>
+                                    </div>
+                                    <div class="data-value">1.25亿</div>
+                                    <div class="data-label">竹林碳汇总量(吨)</div>
+                                </div>
+
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                    <div class="data-value">35%</div>
+                                    <div class="data-label">碳汇交易年增长率</div>
+                                </div>
+
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-industry"></i>
+                                    </div>
+                                    <div class="data-value">1,250</div>
+                                    <div class="data-label">参与企业数量</div>
+                                </div>
+
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                    </div>
+                                    <div class="data-value">28</div>
+                                    <div class="data-label">覆盖省份</div>
+                                </div>
+
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <div class="data-value">42亿</div>
+                                    <div class="data-label">交易金额(元)</div>
+                                </div>
+
+                                <div class="data-card">
+                                    <div class="data-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="data-value">85万</div>
+                                    <div class="data-label">受益农户</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 内容切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-category a');
+            const panelContents = document.querySelectorAll('.panel-content');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // 移除所有活动状态
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    // 添加当前活动状态
+                    this.classList.add('active');
+
+                    // 隐藏所有内容
+                    panelContents.forEach(content => {
+                        content.style.display = 'none';
+                    });
+
+                    // 显示目标内容
+                    const target = this.getAttribute('data-target');
+                    document.getElementById(target).style.display = 'block';
+                });
+            });
+
+            // 移动端菜单切换功能（使用新添加的 id）
+            const menuToggle = document.getElementById('menu-toggle');
+            const nav = document.querySelector('nav');
+
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    nav.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

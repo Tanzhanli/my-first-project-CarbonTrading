@@ -1,0 +1,1077 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竹韵碳汇通</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f8fcf5;
+      color: #333;
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部导航栏样式 */
+    header {
+      background: linear-gradient(135deg, #006400 0%, #008000 100%);
+      color: white;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 80, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+    }
+
+    /* 菜单按钮样式 */
+    .menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-right: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      margin-right: auto;
+      gap: 15px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+      list-style-type: none;
+      display: flex;
+      gap: 25px;
+      margin-left: auto;
+    }
+
+    nav ul li a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 10px 5px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: white;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: #a5d6a7;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    /* 侧边栏样式 */
+    .sidebar {
+      position: fixed;
+      left: -200px;
+      top: 60px;
+      height: calc(100vh - 200px); /* 减去顶部和底部高度 */
+      width: 200px;
+      background: linear-gradient(135deg, #006400 0%, #008000 100%);
+      color: white;
+      padding: 20px;
+      box-shadow: 4px 0 12px rgba(0, 80, 0, 0.2);
+      overflow-y: auto;
+      z-index: 999;
+      transition: left 0.3s ease;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .sidebar-title h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar-menu ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .sidebar-menu ul li {
+      margin-bottom: 15px;
+    }
+
+    .sidebar-menu ul li a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .sidebar-menu ul li a:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-menu ul li a.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .sidebar-menu ul li a i {
+      font-size: 1.2rem;
+    }
+
+    /* 主内容样式 */
+    main {
+      margin-left: 0;
+      padding: 20px;
+      transition: margin-left 0.3s ease;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    main.sidebar-visible {
+      margin-left: 200px;
+    }
+
+    main.dimmed {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* Banner部分样式 */
+    .banner {
+      background: url('{% static "img/图片2.png" %}') no-repeat center/cover;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    .banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 100, 0, 0.5);
+      z-index: 1;
+    }
+
+    .banner-text {
+      color: white;
+      font-size: 3rem;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      letter-spacing: 2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .banner-subtitle {
+      font-size: 1.5rem;
+      margin-top: 15px;
+      font-weight: 300;
+      display: block;
+      opacity: 0.9;
+    }
+
+    /* 热门项目推荐部分样式 */
+    .recommendation {
+      padding: 60px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      color: #006400;
+      font-weight: 700;
+      display: inline-block;
+      padding-bottom: 15px;
+    }
+
+    .section-title h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, #4caf50, #2e7d32);
+      border-radius: 2px;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .project-item {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 100, 0, 0.1);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .project-item:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 30px rgba(0, 100, 0, 0.2);
+    }
+
+    .project-img {
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .project-img::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
+    }
+
+    .project-content {
+      padding: 25px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-item h3 {
+      margin: 0 0 15px;
+      color: #006400;
+      font-size: 1.5rem;
+    }
+
+    .project-description {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 25px;
+      background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+      background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+    }
+
+    .btn i {
+      margin-left: 8px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #e8f5e9;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #2e7d32;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    /* 展厅模态框样式 */
+    .exhibition-modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 85%;
+      max-width: 900px;
+      max-height: 85vh;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 20px 50px rgba(0, 80, 0, 0.3);
+      z-index: 1001;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #006400 0%, #008000 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .close-btn:hover {
+      transform: rotate(90deg);
+    }
+
+    .modal-content {
+      padding: 25px;
+      overflow-y: auto;
+      max-height: calc(85vh - 70px);
+    }
+
+    .exhibition-description {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+    }
+
+    .exhibition-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .exhibition-item {
+      background: #f8fcf5;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 100, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .exhibition-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 20px rgba(0, 100, 0, 0.15);
+    }
+
+    .exhibition-img {
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .exhibition-item-content {
+      padding: 20px;
+    }
+
+    .exhibition-item h4 {
+      color: #006400;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+
+    .exhibition-item p {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .feature-list {
+      list-style-type: none;
+      margin: 15px 0;
+    }
+
+    .feature-list li {
+      padding: 8px 0;
+      padding-left: 30px;
+      position: relative;
+      color: #555;
+    }
+
+    .feature-list li:before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 20px;
+      height: 20px;
+      background: #4caf50;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+    }
+
+    /* 页脚样式 */
+    footer {
+      background: linear-gradient(135deg, #006400 0%, #004d00 100%);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 50px 20px 20px;
+      position: relative;
+      width: 100%;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      padding-bottom: 30px;
+    }
+
+    .footer-column h4 {
+      color: white;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer-column h4::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: #a5d6a7;
+      border-radius: 2px;
+    }
+
+    .footer-column p, .footer-column li {
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .footer-column ul {
+      list-style: none;
+    }
+
+    .footer-column ul li::before {
+      content: '•';
+      color: #a5d6a7;
+      display: inline-block;
+      width: 1em;
+      margin-left: -1em;
+    }
+
+    .footer-column a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer-column a:hover {
+      color: white;
+      text-decoration: underline;
+    }
+
+    .contact-info li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .contact-info i {
+      color: #a5d6a7;
+      margin-top: 4px;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .social-icons a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: #4caf50;
+      transform: translateY(-3px);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 992px) {
+      .banner-text {
+        font-size: 2.2rem;
+      }
+      .banner-subtitle {
+        font-size: 1.2rem;
+      }
+      nav ul {
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        display: none;
+      }
+      .banner-text {
+        font-size: 1.8rem;
+      }
+      .banner-subtitle {
+        font-size: 1rem;
+      }
+      .section-title h2 {
+        font-size: 2rem;
+      }
+      .modal-header h2 {
+        font-size: 1.5rem;
+      }
+      .exhibition-modal {
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <button id="menu-toggle" class="menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="logo">
+        <!-- 使用 Django 静态文件标签 -->
+        <img src="{% static 'img/logo.png' %}" alt="竹韵碳汇通Logo" style="width: 30px; height: 35px;" />
+        <h1>竹韵碳汇通</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+          <li><a href="{% url 'project' %}"><i class="fas fa-tree"></i> 碳汇项目</a></li>
+          <li><a href="{% url 'buy_goods' %}"><i class="fas fa-exchange-alt"></i> 交易大厅</a></li>
+          <li><a href="{% url 'ask_center' %}"><i class="fas fa-newspaper"></i> 资讯中心</a></li>
+          <li><a href="{% url 'centerPage_01' %}"><i class="fas fa-user"></i> 会员中心</a></li>
+          <li><a href="{% url 'customer_page_01' %}"><i class="fas fa-headset"></i> 客服支持</a></li>
+          <!-- 退出链接：请确保 'logout' URL 已配置，建议使用 POST 方式避免 CSRF -->
+{#          <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</a></li>#}
+          <li><a href="{% url 'login' %}"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-title">
+      <h2>线下展厅</h2>
+    </div>
+    <div class="sidebar-menu">
+      <ul>
+        <li><a href="#" class="exhibition-link" data-target="carbon-points"><i class="fas fa-coins"></i> 碳积分兑换</a></li>
+        <li><a href="#" class="exhibition-link" data-target="tourism-packages"><i class="fas fa-map-marked-alt"></i> 生态旅游套餐</a></li>
+        <li><a href="#" class="exhibition-link" data-target="bamboo-products"><i class="fas fa-leaf"></i> 竹衍生品</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Banner部分 -->
+    <section class="banner">
+      <div class="banner-text">
+        竹韵碳汇通
+        <span class="banner-subtitle">借竹韵之力，探碳交新机</span>
+      </div>
+    </section>
+
+    <!-- 热门项目推荐部分 -->
+    <section class="recommendation">
+      <div class="section-title">
+        <h2>热门碳汇项目推荐</h2>
+      </div>
+      <div class="project-grid">
+        <div class="project-item">
+          <div class="project-img" style="background-image: url('https://tse2-mm.cn.bing.net/th/id/OIP-C.BHJcoCGvVxYEoJPPf8uFoAHaE7');"></div>
+          <div class="project-content">
+            <h3>热门竹林碳汇项目推荐</h3>
+            <p class="project-description">精选优质竹林碳汇项目，助力碳中和目标实现。参与项目可获得权威认证的碳汇积分，为环境保护贡献力量。</p>
+            <div class="stats">
+              <div class="stat-item">
+                <div class="stat-value">85%</div>
+                <div class="stat-label">完成率</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">2.5万个</div>
+                <div class="stat-label">参与企业</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">120K</div>
+                <div class="stat-label">碳汇量(吨)</div>
+              </div>
+            </div>
+            <a href="#" class="btn">项目详情 <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-img" style="background-image: url('https://img.tukuppt.com/photo-big/21/78/69/9765bb3f3d7d8f76342.jpg');"></div>
+          <div class="project-content">
+            <h3>福建竹林碳汇</h3>
+            <p class="project-description">位于福建的竹林保护区，占地5000亩，年固碳量达8000吨。项目采用先进的竹林管理技术，最大化生态效益。</p>
+            <div class="stats">
+              <div class="stat-item">
+                <div class="stat-value">92%</div>
+                <div class="stat-label">完成率</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">1.8万个</div>
+                <div class="stat-label">参与企业</div>
+              </div>
+            </div>
+            <a href="#" class="btn">查看项目 <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-img" style="background-image: url('https://pic.616pic.com/phototwo/00/06/84/61975fea6bcac1427.jpg');"></div>
+          <div class="project-content">
+            <h3>广州湿地修复</h3>
+            <p class="project-description">东南地区规模最大的竹林碳汇项目，结合生物多样性保护与社区发展，实现生态、经济和社会效益三赢。</p>
+            <div class="stats">
+              <div class="stat-item">
+                <div class="stat-value">78%</div>
+                <div class="stat-label">完成率</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">3.2万个</div>
+                <div class="stat-label">参与企业</div>
+              </div>
+            </div>
+            <a href="#" class="btn">查看项目 <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 展厅模态框（图片路径已改为 static） -->
+  <div id="carbon-points" class="exhibition-modal">
+    <div class="modal-header">
+      <h2>碳积分兑换</h2>
+      <button class="close-btn">&times;</button>
+    </div>
+    <div class="modal-content">
+      <p class="exhibition-description">
+        通过参与低碳生活行为积累碳积分，兑换竹林生态产品和服务。每100碳积分相当于减少1吨二氧化碳排放，
+        您的每一次低碳选择都在为地球环境做出贡献。
+      </p>
+
+      <div class="exhibition-grid">
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/01-01.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>积分获取方式</h4>
+            <ul class="feature-list">
+              <li>步行或骑行代替开车（每日最高20分）</li>
+              <li>参与竹林养护志愿活动（每次50分）</li>
+              <li>购买低碳认证产品（每消费100元获10分）</li>
+              <li>完成碳知识问答（每次10分）</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/01-02.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>热门兑换商品</h4>
+            <p>竹制生活用品套装（500积分）</p>
+            <p>竹林生态游体验券（800积分）</p>
+            <p>碳汇抵消证书（1000积分/吨）</p>
+            <p>竹林民宿住宿券（1500积分）</p>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/01-03.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>企业积分计划</h4>
+            <p>企业员工集体参与低碳行动，可兑换：</p>
+            <ul class="feature-list">
+              <li>企业碳足迹认证服务</li>
+              <li>竹林碳汇冠名权</li>
+              <li>定制化环保培训</li>
+              <li>年度碳中和企业认证</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tourism-packages" class="exhibition-modal">
+    <div class="modal-header">
+      <h2>生态旅游套餐</h2>
+      <button class="close-btn">&times;</button>
+    </div>
+    <div class="modal-content">
+      <p class="exhibition-description">
+        沉浸式竹林生态体验，结合碳汇教育与自然疗愈。参与竹林养护、碳汇监测等实践活动，
+        深度了解竹林生态系统固碳原理，体验人与自然和谐共生的美好。
+      </p>
+
+      <div class="exhibition-grid">
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/02-01.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>竹林探秘一日游</h4>
+            <p>体验内容：</p>
+            <ul class="feature-list">
+              <li>竹林生态系统导览</li>
+              <li>碳汇监测实践体验</li>
+              <li>竹艺手工制作</li>
+              <li>竹林有机午餐</li>
+            </ul>
+            <p>价格：¥298/人（含碳汇贡献证书）</p>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/02-02.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>碳汇研学两日营</h4>
+            <p>专业课程：</p>
+            <ul class="feature-list">
+              <li>竹林固碳原理深度讲解</li>
+              <li>碳汇计量方法实践</li>
+              <li>竹林生态修复技术</li>
+              <li>碳交易模拟体验</li>
+            </ul>
+            <p>价格：¥880/人（含住宿）</p>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/02-03.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>企业团建定制游</h4>
+            <p>特色项目：</p>
+            <ul class="feature-list">
+              <li>竹林碳汇冠名林认养</li>
+              <li>团队碳足迹挑战赛</li>
+              <li>竹林瑜伽与冥想</li>
+              <li>碳中和企业证书颁发</li>
+            </ul>
+            <p>定制价格，15人起订</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bamboo-products" class="exhibition-modal">
+    <div class="modal-header">
+      <h2>竹衍生品</h2>
+      <button class="close-btn">&times;</button>
+    </div>
+    <div class="modal-content">
+      <p class="exhibition-description">
+        精选优质竹材，融合传统工艺与现代设计，打造低碳环保的竹制生活用品。
+        每件产品都承载着竹林碳汇的故事，使用竹制品就是参与碳减排行动。
+      </p>
+
+      <div class="exhibition-grid">
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/03-01.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>竹制家居系列</h4>
+            <ul class="feature-list">
+              <li>竹纤维床上用品套装</li>
+              <li>环保竹制家具</li>
+              <li>竹编收纳篮筐</li>
+              <li>竹制厨具餐具</li>
+            </ul>
+            <p>使用每件产品可减少塑料使用约2kg</p>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/03-02.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>竹工艺礼品</h4>
+            <ul class="feature-list">
+              <li>碳汇主题竹雕艺术品</li>
+              <li>竹制文具套装</li>
+              <li>竹节茶具套装</li>
+              <li>竹制蓝牙音箱</li>
+            </ul>
+            <p>每售出一件捐赠5元用于竹林养护</p>
+          </div>
+        </div>
+
+        <div class="exhibition-item">
+          <div class="exhibition-img" style="background-image: url('{% static 'img/03-03.jpg' %}');"></div>
+          <div class="exhibition-item-content">
+            <h4>竹纤维纺织品</h4>
+            <ul class="feature-list">
+              <li>竹纤维毛巾浴巾套装</li>
+              <li>抗菌竹纤维袜</li>
+              <li>竹纤维环保T恤</li>
+              <li>竹浆纸品系列</li>
+            </ul>
+            <p>比棉制品减少60%水资源消耗</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遮罩层 -->
+  <div class="overlay" id="overlay"></div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-column">
+        <h4>关于我们</h4>
+        <p>竹韵碳汇通致力于推动竹林碳汇项目发展，搭建企业与生态保护之间的桥梁，助力国家碳中和目标实现。</p>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-weixin"></i></a>
+          <a href="#"><i class="fab fa-weibo"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+      </div>
+      <div class="footer-column">
+        <h4>快速链接</h4>
+        <ul>
+          <li><a href="#">首页</a></li>
+          <li><a href="#">碳汇项目</a></li>
+          <li><a href="#">交易大厅</a></li>
+          <li><a href="#">资讯中心</a></li>
+          <li><a href="#">会员中心</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>联系我们</h4>
+        <ul class="contact-info">
+          <li><i class="fas fa-map-marker-alt"></i> <span>四川省聚府路6号</span></li>
+          <li><i class="fas fa-phone"></i> <span>19102350294</span></li>
+          <li><i class="fas fa-envelope"></i> <span>3305271932@qq.com</span></li>
+          <li><i class="fas fa-clock"></i> <span>周一至周五 9:00-18:00</span></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>订阅资讯</h4>
+        <p>订阅我们的通讯，获取最新碳汇项目信息和行业动态</p>
+        <form>
+          <input type="email" placeholder="您的电子邮箱" style="width:100%; padding:10px; margin-bottom:10px; border-radius:4px; border:none;">
+          <button type="submit" class="btn" style="width:100%;">订阅</button>
+        </form>
+      </div>
+    </div>
+    <div class="copyright">
+      <p>© 2023 竹韵碳汇通 版权所有 | 借竹韵之力，探碳交新机</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 注意：以下登录检查基于 localStorage，仅适用于前端模拟。
+      // 在真实 Django 项目中，请使用后端会话验证，并传递用户状态到模板。
+      // 如需保留此功能，请根据实际需求调整。
+      /*
+      const isLoggedIn = localStorage.getItem('isLoggedIn');
+      const username = localStorage.getItem('username');
+
+      if (!isLoggedIn) {
+        // 未登录，重定向到登录页面
+        window.location.href = 'login.html';
+      } else {
+        console.log('欢迎, ' + username);
+      }
+      */
+
+      // 登出功能（需与 Django 登出视图配合，此处仅为前端演示）
+      document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        // 如果是 Django 视图，通常通过 POST 提交，此处仅作示例
+        // 实际应使用 {% url 'login' %} 并确保视图处理 GET 或 POST
+        window.location.href = "{% url 'login' %}";  // 直接跳转到 Django 登出视图
+      });
+
+      // 切换左侧导航栏
+      const menuToggle = document.getElementById('menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+      const mainContent = document.getElementById('main-content');
+
+      if (menuToggle) {
+        menuToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('active');
+          mainContent.classList.toggle('sidebar-visible');
+        });
+      }
+
+      // 处理展厅内容显示
+      const exhibitionLinks = document.querySelectorAll('.exhibition-link');
+      const exhibitionModals = document.querySelectorAll('.exhibition-modal');
+      const closeButtons = document.querySelectorAll('.close-btn');
+      const overlay = document.getElementById('overlay');
+
+      exhibitionLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+
+          // 显示遮罩层
+          overlay.style.display = 'block';
+
+          // 降低首页内容透明度
+          mainContent.classList.add('dimmed');
+
+          // 显示对应的模态框
+          const targetId = this.getAttribute('data-target');
+          document.getElementById(targetId).style.display = 'block';
+
+          // 隐藏左侧导航栏
+          sidebar.classList.remove('active');
+          mainContent.classList.remove('sidebar-visible');
+        });
+      });
+
+      // 关闭模态框
+      function closeModal() {
+        exhibitionModals.forEach(modal => {
+          modal.style.display = 'none';
+        });
+        overlay.style.display = 'none';
+        mainContent.classList.remove('dimmed');
+      }
+
+      // 为关闭按钮添加事件
+      closeButtons.forEach(button => {
+        button.addEventListener('click', closeModal);
+      });
+
+      // 点击遮罩层关闭模态框
+      if (overlay) {
+        overlay.addEventListener('click', closeModal);
+      }
+
+      // 初始状态显示首页内容（无需额外操作）
+    });
+  </script>
+</body>
+</html>

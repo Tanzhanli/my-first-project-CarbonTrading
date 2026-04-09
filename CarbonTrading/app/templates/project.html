@@ -1,0 +1,1579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竹韵碳汇通 - 碳汇项目分析</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        /* 顶部导航栏样式 */
+        header {
+            background: linear-gradient(135deg, #006400 0%, #008000 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0, 80, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            height: 60px;
+        }
+        
+        /* 菜单按钮样式 */
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-right: 20px;
+            display: none; /* 默认隐藏，移动端显示 */
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-right: auto;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        nav ul {
+            list-style-type: none;
+            display: flex;
+            gap: 25px;
+            margin-left: auto;
+        }
+
+        nav ul li a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 5px;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav ul li a:hover {
+            color: white;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: #a5d6a7;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        nav ul li a.active {
+            color: white;
+        }
+
+        nav ul li a.active::after {
+            width: 100%;
+        }
+
+        /* 响应式设计 - 移动端菜单 */
+        @media (max-width: 768px) {
+            .menu-btn {
+                display: block;
+            }
+
+            nav {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                width: 100%;
+                background: linear-gradient(135deg, #006400 0%, #008000 100%);
+                padding: 20px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                z-index: 999;
+            }
+
+            nav.active {
+                display: block;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* 以下是您原有页面的其他样式... */
+        body {
+            background: linear-gradient(135deg, #e6f4e6, #c2e0c2);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 10px 30px rgba(0, 100, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 主标题区域 */
+        .main-header {
+            background: linear-gradient(90deg, #44B471, #2c7a45);
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-header h2 {
+            color: white;
+            font-size: 36px;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* 二级导航 */
+        .sub-nav {
+            background: #f8f8f8;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 40px;
+            border-bottom: 1px solid #eaeaea;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sub-nav div {
+            padding: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .sub-nav div:hover {
+            color: #2c7a45;
+        }
+
+        .sub-nav div.active {
+            color: #ffd700;
+            text-decoration: underline;
+            text-underline-offset: 8px;
+            text-decoration-thickness: 3px;
+        }
+
+        .sub-nav .divider {
+            color: #ddd;
+            cursor: default;
+        }
+
+        /* 内容区域 */
+        .content {
+            display: flex;
+            padding: 30px;
+            background: white;
+            gap: 30px;
+        }
+
+        /* 左侧热门项目导航 */
+        .left-sidebar {
+            width: 320px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .left-sidebar h3 {
+            color: #2c7a45;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #44B471;
+        }
+
+        .hot-project {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .hot-project:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .hot-project-img {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #a8e6cf, #dcedc1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .hot-project-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hot-project-info {
+            flex: 1;
+        }
+
+        .hot-project-info h4 {
+            color: #2c7a45;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .hot-project-info .price {
+            color: #e74c3c;
+            font-weight: 800;
+            font-size: 20px;
+        }
+
+        /* 右侧精选项目 */
+        .main-content {
+            flex: 1;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 100, 0, 0.15);
+        }
+
+        .project-badge {
+            position: absolute;
+            top: 16px;
+            right: 25px;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 2;
+        }
+
+        .project-img {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .project-img::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.1));
+        }
+
+        .project-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .project-info h3 {
+            color: #2c7a45;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .project-info .price {
+            color: #e74c3c;
+            font-weight: 800;
+            font-size: 22px;
+        }
+
+        /* 底部样式 */
+        footer {
+            background: #2c7a45;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            font-size: 14px;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #ffd700;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            font-size: 20px;
+        }
+
+        .social-icons a {
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: #ffd700;
+            transform: translateY(-3px);
+        }
+
+        /* 新添加的分类内容样式 */
+        .category-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-content.active {
+            display: block;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #44B471;
+        }
+
+        .category-header h3 {
+            color: #2c7a45;
+            font-size: 24px;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #f0f9f0;
+            border: 1px solid #44B471;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #44B471;
+            color: white;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .category-item {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #a8e6cf, #dcedc1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #2c7a45;
+            flex-shrink: 0;
+        }
+
+        .category-info h4 {
+            color: #2c7a45;
+            margin-bottom: 5px;
+        }
+
+        .category-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .price-tag {
+            background: #ffebee;
+            color: #e74c3c;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .carbon-mode-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .region-tag {
+            background: #e8f5e9;
+            color: #2c7a45;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        /* 第六页样式 */
+        .detail-page {
+            display: none;
+        }
+
+        .content-page {
+            padding: 30px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .content-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('https://images.unsplash.com/photo-1516214104703-d870798883c5?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.2;
+            z-index: 0;
+        }
+
+        .project-detail-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-detail-header h2 {
+            font-size: 42px;
+            color: #2c7a45;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .project-detail-header p {
+            font-size: 24px;
+            color: #44B471;
+            font-weight: 500;
+        }
+
+        .detail-container {
+            display: flex;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 100, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .detail-left {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f9f9f9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            height: 500px;
+        }
+
+        .detail-left img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        #chart {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-note {
+            text-align: center;
+            margin-top: 10px;
+            color: #777;
+            font-size: 12px;
+            position: absolute;
+            bottom: 80px;
+            width: 100%;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .action-buttons button {
+            padding: 12px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .buy-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .buy-btn:hover {
+            background: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .fav-btn {
+            background: #f1c40f;
+            color: #333;
+        }
+
+        .fav-btn:hover {
+            background: #f39c12;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #2c7a45;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(44, 122, 69, 0.3);
+        }
+
+        .back-btn:hover {
+            background: #368d5a;
+            transform: translateY(-2px);
+        }
+
+        /* 数据来源标注 */
+        .data-source {
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            margin-top: 10px;
+            padding: 5px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 5px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .projects-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content {
+                flex-direction: column;
+            }
+
+            .left-sidebar {
+                width: 100%;
+            }
+
+            .detail-container {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .projects-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                gap: 15px;
+                font-size: 15px;
+            }
+
+            .main-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .sub-nav {
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 新增的导航栏 -->
+    <header>
+        <div class="header-container">
+            <!-- 移动端菜单按钮 -->
+            <button class="menu-btn" id="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <!-- 使用 Django 静态文件标签 -->
+                <img src="{% static 'img/logo.png' %}" alt="竹韵碳汇通Logo" style="width: 30px; height: 35px;" />
+                <h1>竹韵碳汇通</h1>
+            </div>
+            <nav id="main-nav">
+                <ul>
+                   <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="{% url 'project' %}" class="active"><i class="fas fa-tree"></i> 碳汇项目</a></li>
+                    <li><a href="{% url 'buy_goods' %}"><i class="fas fa-exchange-alt"></i> 交易大厅</a></li>
+                    <li><a href="{% url 'ask_center' %}"><i class="fas fa-newspaper"></i> 资讯中心</a></li>
+                    <li><a href="{% url 'centerPage_01' %}"><i class="fas fa-user"></i> 会员中心</a></li>
+                    <li><a href="{% url 'customer_page_01' %}"><i class="fas fa-headset"></i> 客服支持</a></li>
+                    <!-- 退出链接：确保 'logout' URL 已配置，建议使用 POST 方式避免 CSRF -->
+{#                    <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</a></li>#}
+                    <li><a href="{% url 'login' %}"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" id="project-list-page">
+        <!-- 主标题区域 -->
+        <div class="main-header">
+            <h2>碳汇项目</h2>
+            <div class="search-box">
+                <input type="text" placeholder="搜索项目或地区...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+
+        <!-- 二级导航 -->
+        <div class="sub-nav">
+            <div class="sub-nav-item active" data-category="featured">精选</div>
+            <div class="divider">|</div>
+            <div class="sub-nav-item" data-category="region">地域分类</div>
+            <div class="divider">|</div>
+            <div class="sub-nav-item" data-category="price">价格分类</div>
+            <div class="divider">|</div>
+            <div class="sub-nav-item" data-category="mode">碳汇模式</div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 左侧热门项目导航 -->
+            <div class="left-sidebar">
+                <h3>热门项目</h3>
+
+                <!-- 项目1 -->
+                <div class="hot-project" data-project="sichuan">
+                    <div class="hot-project-img">
+                        <img src="https://tse2-mm.cn.bing.net/th/id/OIP-C.BHJcoCGvVxYEoJPPf8uFoAHaE7?rs=1&pid=ImgDetMain" alt="四川都江堰">
+                    </div>
+                    <div class="hot-project-info">
+                        <h4>四川都江堰</h4>
+                        <div class="price">四川森林保护</div>
+                    </div>
+                </div>
+
+                <!-- 项目2 -->
+                <div class="hot-project" data-project="fujian">
+                    <div class="hot-project-img">
+                        <img src="https://img.tukuppt.com/photo-big/21/78/69/9765bb3f3d7d8f76342.jpg" alt="福建厦门">
+                    </div>
+                    <div class="hot-project-info">
+                        <h4>福建厦门</h4>
+                        <div class="price">福建竹林碳汇</div>
+                    </div>
+                </div>
+
+                <!-- 项目3 -->
+                <div class="hot-project" data-project="guangzhou">
+                    <div class="hot-project-img">
+                        <img src="https://pic.616pic.com/phototwo/00/06/84/61975fea6bcac1427.jpg" alt="广州清远">
+                    </div>
+                    <div class="hot-project-info">
+                        <h4>广州清远</h4>
+                        <div class="price">广州湿地修复</div>
+                    </div>
+                </div>
+
+                <!-- 项目4 -->
+                <div class="hot-project" data-project="anhui">
+                    <div class="hot-project-img">
+                        <img src="https://photo-static-api.fotomore.com/creative/vcg/veer/612/veer-146053309.jpg" alt="安徽宣城">
+                    </div>
+                    <div class="hot-project-info">
+                        <h4>安徽宣城</h4>
+                        <div class="price">安徽竹林碳汇</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧内容区域 -->
+            <div class="main-content">
+                <!-- 精选项目（默认显示） -->
+                <div class="projects-grid active-content" id="featured-content">
+                    <!-- 项目1 -->
+                    <div class="project-card" data-project="sichuan">
+                        <div class="project-badge">热卖</div>
+                        <div class="project-img">
+                            <img src="https://tse2-mm.cn.bing.net/th/id/OIP-C.BHJcoCGvVxYEoJPPf8uFoAHaE7?rs=1&pid=ImgDetMain" alt="四川都江堰">
+                        </div>
+                        <div class="project-info">
+                            <h3>四川都江堰</h3>
+                            <div class="price">12.8万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+
+                    <!-- 项目2 -->
+                    <div class="project-card" data-project="yunnan">
+                        <div class="project-badge">推荐</div>
+                        <div class="project-img">
+                            <img src="https://img.tukuppt.com/photo-big/21/78/69/9765bb3f3d7d8f76342.jpg" alt="云南昆明">
+                        </div>
+                        <div class="project-info">
+                            <h3>云南昆明</h3>
+                            <div class="price">20.3万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+
+                    <!-- 项目3 -->
+                    <div class="project-card" data-project="fujian">
+                        <div class="project-badge">新品</div>
+                        <div class="project-img">
+                            <img src="https://pic.616pic.com/phototwo/00/06/84/61975fea6bcac1427.jpg" alt="福建厦门">
+                        </div>
+                        <div class="project-info">
+                            <h3>福建厦门</h3>
+                            <div class="price">15.4万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+
+                    <!-- 项目4 -->
+                    <div class="project-card" data-project="guangzhou">
+                        <div class="project-badge">热卖</div>
+                        <div class="project-img">
+                            <img src="https://tse1-mm.cn.bing.net/th/id/OIP-C.de8l5nT_ARPOs0aVdXYujgHaE8?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3" alt="广州清远">
+                        </div>
+                        <div class="project-info">
+                            <h3>广州清远</h3>
+                            <div class="price">22.6万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+
+                    <!-- 项目5 -->
+                    <div class="project-card" data-project="anhui">
+                        <div class="project-badge">精选</div>
+                        <div class="project-img">
+                            <img src="https://preview.qiantucdn.com/agency/dp/dp_thumbs/1005893/155956264/staff_1024.jpg!kuan320_webp" alt="安徽宣城">
+                        </div>
+                        <div class="project-info">
+                            <h3>安徽宣城</h3>
+                            <div class="price">17.6万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+
+                    <!-- 项目6 -->
+                    <div class="project-card" data-project="jiangxi">
+                        <div class="project-badge">特惠</div>
+                        <div class="project-img">
+                            <img src="https://img95.699pic.com/xsj/1e/yh/zu.jpg!/fw/700/watermark/url/L3hzai93YXRlcl9kZXRhaWwyLnBuZw/align/southeast" alt="江西赣州">
+                        </div>
+                        <div class="project-info">
+                            <h3>江西赣州</h3>
+                            <div class="price">13.5万碳汇总量（吨）</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 地域分类内容 -->
+                <div class="category-content" id="region-content">
+                    <div class="category-header">
+                        <h3>按地域分类</h3>
+                        <div class="category-filters">
+                            <div class="filter-btn active">全部</div>
+                            <div class="filter-btn">华东</div>
+                            <div class="filter-btn">华南</div>
+                            <div class="filter-btn">西南</div>
+                            <div class="filter-btn">华北</div>
+                        </div>
+                    </div>
+                    <div class="category-grid">
+                        <div class="category-item" data-project="zhejiang">
+                            <div class="category-icon">
+                                <i class="fas fa-tree"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>浙江安吉竹林碳汇</h4>
+                                <p>竹林面积超过100万亩，年碳汇量约50万吨</p>
+                                <div class="region-tag">华东</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="yunnan">
+                            <div class="category-icon">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>云南西双版纳雨林保护</h4>
+                                <p>热带雨林生态系统，生物多样性丰富</p>
+                                <div class="region-tag">西南</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="guangdong">
+                            <div class="category-icon">
+                                <i class="fas fa-water"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>广东湛江红树林修复</h4>
+                                <p>红树林湿地生态系统，海岸线保护</p>
+                                <div class="region-tag">华南</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="hebei">
+                            <div class="category-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>河北塞罕坝林场</h4>
+                                <p>世界最大人工林场，防风固沙典范</p>
+                                <div class="region-tag">华北</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="fujian">
+                            <div class="category-icon">
+                                <i class="fas fa-forest"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>福建武夷山森林碳汇</h4>
+                                <p>亚热带常绿阔叶林，世界自然遗产</p>
+                                <div class="region-tag">华东</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="sichuan">
+                            <div class="category-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>四川九寨沟生态保护</h4>
+                                <p>世界自然遗产，森林生态系统保护</p>
+                                <div class="region-tag">西南</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 价格分类内容 -->
+                <div class="category-content" id="price-content">
+                    <div class="category-header">
+                        <h3>按价格分类</h3>
+                        <div class="category-filters">
+                            <div class="filter-btn active">全部</div>
+                            <div class="filter-btn">经济型</div>
+                            <div class="filter-btn">标准型</div>
+                            <div class="filter-btn">高端型</div>
+                        </div>
+                    </div>
+                    <div class="category-grid">
+                        <div class="category-item" data-project="economy">
+                            <div class="category-icon">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>经济型碳汇包</h4>
+                                <p>适合个人用户，小额碳汇交易</p>
+                                <div class="price-tag">¥50-200</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="standard">
+                            <div class="category-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>标准企业碳汇</h4>
+                                <p>适合中小企业碳中和服务</p>
+                                <div class="price-tag">¥500-2000</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="premium">
+                            <div class="category-icon">
+                                <i class="fas fa-gem"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>高端碳汇解决方案</h4>
+                                <p>为大型企业定制碳中和方案</p>
+                                <div class="price-tag">¥5000+</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="family">
+                            <div class="category-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>家庭碳中和套餐</h4>
+                                <p>家庭年度碳中和计划</p>
+                                <div class="price-tag">¥150-500</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="office">
+                            <div class="category-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>办公建筑碳中和</h4>
+                                <p>办公楼宇年度碳中和方案</p>
+                                <div class="price-tag">¥2000-5000</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="industry">
+                            <div class="category-icon">
+                                <i class="fas fa-industry"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>工业碳中和方案</h4>
+                                <p>大型工业企业碳中和整体方案</p>
+                                <div class="price-tag">¥10000+</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 碳汇模式内容 -->
+                <div class="category-content" id="mode-content">
+                    <div class="category-header">
+                        <h3>按碳汇模式分类</h3>
+                        <div class="category-filters">
+                            <div class="filter-btn active">全部</div>
+                            <div class="filter-btn">森林碳汇</div>
+                            <div class="filter-btn">竹林碳汇</div>
+                            <div class="filter-btn">湿地碳汇</div>
+                            <div class="filter-btn">草原碳汇</div>
+                        </div>
+                    </div>
+                    <div class="category-grid">
+                        <div class="category-item" data-project="forest">
+                            <div class="category-icon">
+                                <i class="fas fa-tree"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>森林保护碳汇</h4>
+                                <p>保护现有森林资源，防止森林退化</p>
+                                <div class="carbon-mode-badge">森林碳汇</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="bamboo">
+                            <div class="category-icon">
+                                <i class="fas fa-bamboo"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>竹林固碳项目</h4>
+                                <p>竹林生长速度快，固碳能力强</p>
+                                <div class="carbon-mode-badge">竹林碳汇</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="wetland">
+                            <div class="category-icon">
+                                <i class="fas fa-water"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>湿地生态系统修复</h4>
+                                <p>恢复湿地生态系统，增加碳汇能力</p>
+                                <div class="carbon-mode-badge">湿地碳汇</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="grassland">
+                            <div class="category-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>草原生态系统管理</h4>
+                                <p>科学管理草原，提高碳汇能力</p>
+                                <div class="carbon-mode-badge">草原碳汇</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="afforestation">
+                            <div class="category-icon">
+                                <i class="fas fa-forest"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>人工造林项目</h4>
+                                <p>在无林地上造林，增加森林碳汇</p>
+                                <div class="carbon-mode-badge">森林碳汇</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item" data-project="bamboo-management">
+                            <div class="category-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="category-info">
+                                <h4>竹林可持续经营</h4>
+                                <p>科学经营竹林，提高固碳效率</p>
+                                <div class="carbon-mode-badge">竹林碳汇</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部区域 -->
+        <footer>
+            <div class="footer-content">
+                <div class="copyright">
+                    © 2023 竹韵碳汇通 | 借竹韵之力，探碳交新机
+                </div>
+                <div class="footer-links">
+                    <a href="#">关于我们</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">隐私政策</a>
+                    <a href="#">服务条款</a>
+                </div>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                    <a href="#"><i class="fab fa-weibo"></i></a>
+                    <a href="#"><i class="fab fa-qq"></i></a>
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div style="margin-top: 20px; font-size: 12px;">
+                客服热线: 19102350294 | 邮箱: 3305271932@qq.com
+            </div>
+        </footer>
+    </div>
+
+    <!-- 第六页：项目详情页 -->
+    <div class="container detail-page" id="project-detail-page">
+        <button class="back-btn" id="back-to-list">
+            <i class="fas fa-arrow-left"></i> 返回列表
+        </button>
+
+        <!-- 内容区域 -->
+        <div class="content-page">
+            <div class="project-detail-header">
+                <h2 id="detail-title">竹韵碳汇通</h2>
+                <p id="detail-subtitle">碳含量分析</p>
+            </div>
+
+            <div class="detail-container">
+                <div class="detail-left">
+                    <img id="detail-image" src="https://tse2-mm.cn.bing.net/th/id/OIP-C.BHJcoCGvVxYEoJPPf8uFoAHaE7?rs=1&pid=ImgDetMain" alt="竹林碳汇项目">
+                </div>
+
+                <div class="detail-right">
+                    <div id="chart"></div>
+                    <div class="chart-note">以上数据根据deepseek大模型预测</div>
+                    <div class="action-buttons">
+                        <button class="buy-btn">立即购买</button>
+                        <button class="fav-btn">加入收藏</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部区域 -->
+        <footer>
+            <div class="footer-content">
+                <div class="copyright">
+                    © 2023 竹韵碳汇通 | 借竹韵之力，探碳交新机
+                </div>
+                <div class="footer-links">
+                    <a href="#">关于我们</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">隐私政策</a>
+                    <a href="#">服务条款</a>
+                </div>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                    <a href="#"><i class="fab fa-weibo"></i></a>
+                    <a href="#"><i class="fab fa-qq"></i></a>
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div style="margin-top: 20px; font-size: 12px;">
+                客服热线: 19102350294 | 邮箱: 3305271932@qq.com
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 移动端菜单切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menu-toggle');
+            const mainNav = document.getElementById('main-nav');
+
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    mainNav.classList.toggle('active');
+                });
+            }
+        });
+
+        // 项目数据映射
+        const projectData = {
+            sichuan: {
+                name: '四川都江堰',
+                subtitle: '森林保护项目',
+                image: 'https://tse2-mm.cn.bing.net/th/id/OIP-C.BHJcoCGvVxYEoJPPf8uFoAHaE7?rs=1&pid=ImgDetMain',
+                chartData: [80, 200, 250, 439, 600, 687, 1139, 1236, 1399],
+                description: '四川都江堰森林保护项目覆盖面积达50万亩，通过可持续林业管理，每年可固碳12.8万吨。项目不仅改善生态环境，还促进当地社区经济发展。',
+                carbonTotal: '128,000吨'
+            },
+            yunnan: {
+                name: '云南昆明',
+                subtitle: '高原森林碳汇',
+                image: 'https://img.tukuppt.com/photo-big/21/78/69/9765bb3f3d7d8f76342.jpg',
+                chartData: [70, 180, 230, 400, 580, 670, 1100, 1200, 1350],
+                description: '云南昆明高原森林项目位于海拔2000米以上地区，独特的生态系统使其具有极高的碳汇效率，年碳汇量20.3万吨。',
+                carbonTotal: '203,000吨'
+            },
+            fujian: {
+                name: '福建厦门',
+                subtitle: '竹林碳汇项目',
+                image: 'https://pic.616pic.com/phototwo/00/06/84/61975fea6bcac1427.jpg',
+                chartData: [90, 220, 280, 460, 620, 710, 1170, 1270, 1420],
+                description: '福建厦门竹林碳汇项目利用竹子快速生长的特性，每年可固碳15.4万吨。竹林同时提供优质竹材，实现生态与经济双赢。',
+                carbonTotal: '154,000吨'
+            },
+            guangzhou: {
+                name: '广州清远',
+                subtitle: '湿地修复工程',
+                image: 'https://tse1-mm.cn.bing.net/th/id/OIP-C.de8l5nT_ARPOs0aVdXYujgHaE8?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3',
+                chartData: [85, 210, 270, 450, 610, 700, 1150, 1250, 1400],
+                description: '广州清远湿地修复工程恢复退化湿地1000公顷，年碳汇量达22.6万吨。项目有效保护生物多样性，提升区域生态韧性。',
+                carbonTotal: '226,000吨'
+            },
+            anhui: {
+                name: '安徽宣城',
+                subtitle: '竹林碳汇示范区',
+                image: 'https://preview.qiantucdn.com/agency/dp/dp_thumbs/1005893/155956264/staff_1024.jpg!kuan320_webp',
+                chartData: [75, 190, 240, 420, 590, 680, 1120, 1220, 1370],
+                description: '安徽宣城竹林碳汇示范区采用先进竹林管理技术，年碳汇量17.6万吨。项目结合文化旅游，打造生态经济新模式。',
+                carbonTotal: '176,000吨'
+            },
+            jiangxi: {
+                name: '江西赣州',
+                subtitle: '森林修复计划',
+                image: 'https://img95.699pic.com/xsj/1e/yh/zu.jpg!/fw/700/watermark/url/L3hzai93YXRlcl9kZXRhaWwyLnBuZw/align/southeast',
+                chartData: [65, 170, 220, 390, 570, 660, 1080, 1180, 1330],
+                description: '江西赣州森林修复计划针对退化林地实施生态恢复，年碳汇量13.5万吨。项目改善水土保持，提升生态系统服务功能。',
+                carbonTotal: '135,000吨'
+            },
+            zhejiang: {
+                name: '浙江安吉',
+                subtitle: '竹林碳汇项目',
+                image: 'https://img95.699pic.com/xsj/1s/gv/s3.jpg!/fw/700/watermark/url/L3hzai93YXRlcl9kZXRhaWwyLnBuZw/align/southeast',
+                chartData: [95, 230, 300, 480, 650, 730, 1200, 1300, 1450],
+                description: '浙江安吉竹林碳汇项目是中国最大的竹林碳汇基地，年碳汇量约50万吨。',
+                carbonTotal: '500,000吨'
+            }
+        };
+
+        // 二级导航切换功能
+        document.querySelectorAll('.sub-nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 更新导航激活状态
+                document.querySelectorAll('.sub-nav-item').forEach(el => {
+                    el.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // 获取要显示的内容区域
+                const category = this.getAttribute('data-category');
+                
+                // 隐藏所有内容区域
+                document.querySelectorAll('.active-content, .category-content').forEach(content => {
+                    content.classList.remove('active-content');
+                    content.style.display = 'none';
+                });
+                
+                // 显示选中的内容区域
+                const targetContent = document.getElementById(`${category}-content`);
+                if (targetContent) {
+                    targetContent.style.display = 'block';
+                    targetContent.classList.add('active-content');
+                }
+            });
+        });
+        
+        // 分类筛选功能
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有按钮的active类
+                this.parentElement.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                // 给当前点击的按钮添加active类
+                this.classList.add('active');
+            });
+        });
+        
+        // 项目点击事件处理
+        function handleProjectClick(projectId) {
+            const project = projectData[projectId];
+            if (!project) return;
+            
+            // 更新详情页内容
+            document.getElementById('detail-title').textContent = project.name;
+            document.getElementById('detail-subtitle').textContent = project.subtitle;
+            document.getElementById('detail-image').src = project.image;
+            
+            // 初始化图表
+            initChart(project);
+            
+            // 切换到详情页
+            document.getElementById('project-list-page').style.display = 'none';
+            document.getElementById('project-detail-page').style.display = 'block';
+        }
+        
+        // 为所有项目卡片添加点击事件
+        document.querySelectorAll('.project-card, .hot-project, .category-item').forEach(card => {
+            card.addEventListener('click', () => {
+                const projectId = card.getAttribute('data-project');
+                handleProjectClick(projectId);
+            });
+        });
+        
+        // 返回列表按钮
+        document.getElementById('back-to-list').addEventListener('click', () => {
+            document.getElementById('project-detail-page').style.display = 'none';
+            document.getElementById('project-list-page').style.display = 'block';
+        });
+        
+        // 初始化图表
+        function initChart(project) {
+            // 如果已存在图表实例则销毁
+            if (window.projectChart) {
+                window.projectChart.dispose();
+            }
+            
+            // 创建新图表实例
+            const chart = echarts.init(document.getElementById('chart'));
+            window.projectChart = chart;
+            
+            // 图表配置
+            const option = {
+                backgroundColor: '#ffffff',
+                title: {
+                    text: `${project.name}碳价预测 (2020-2060)`,
+                    left: 'center',
+                    textStyle: {
+                        color: '#2c7a45',
+                        fontSize: 20,
+                        fontWeight: 'bold'
+                    },
+                    subtext: `碳汇总量: ${project.carbonTotal}`,
+                    subtextStyle: {
+                        color: '#e74c3c',
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(44, 122, 69, 0.85)',
+                    textStyle: {
+                        color: '#fff'
+                    },
+                    axisPointer: {
+                        type: 'cross',
+                        label: {
+                            backgroundColor: '#2c7a45'
+                        }
+                    },
+                    formatter: function(params) {
+                        return `${params[0].name}年<br/>碳价: <b>${params[0].value}</b> 元/吨`;
+                    }
+                },
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    bottom: '15%',
+                    top: '25%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['2020', '2025', '2030', '2035', '2040', '2045', '2050', '2055', '2060'],
+                    axisLine: {
+                        lineStyle: {
+                            color: '#2c7a45'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#2c7a45',
+                        fontWeight: 'bold'
+                    },
+                    axisTick: {
+                        alignWithLabel: true
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '碳价 (元/吨)',
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    nameTextStyle: {
+                        color: '#2c7a45',
+                        fontWeight: 'bold',
+                        fontSize: 14,
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#2c7a45'
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            type: 'dashed',
+                            color: '#e0f0e5'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#2c7a45',
+                        fontWeight: 'bold',
+                        formatter: '{value}'
+                    },
+                    min: 0,
+                    max: 1500
+                },
+                series: [
+                    {
+                        name: '碳价',
+                        type: 'line',
+                        data: project.chartData,
+                        smooth: true,
+                        lineStyle: {
+                            color: '#2cae78',
+                            width: 4
+                        },
+                        itemStyle: {
+                            color: '#3ecf8e',
+                            borderColor: '#2cae78',
+                            borderWidth: 2
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {
+                                    offset: 0,
+                                    color: 'rgba(62, 207, 142, 0.3)'
+                                },
+                                {
+                                    offset: 1,
+                                    color: 'rgba(62, 207, 142, 0.1)'
+                                }
+                            ])
+                        },
+                        symbol: 'circle',
+                        symbolSize: 10,
+                        markPoint: {
+                            data: [
+                                { type: 'max', name: '最高值' },
+                                { type: 'min', name: '最低值' }
+                            ]
+                        },
+                        markLine: {
+                            data: [{ type: 'average', name: '平均值' }]
+                        }
+                    }
+                ],
+                dataZoom: [{
+                    type: 'inside',
+                    start: 0,
+                    end: 100
+                }]
+            };
+            
+            // 设置图表选项
+            chart.setOption(option);
+            
+            // 窗口大小变化时重新调整图表大小
+            window.addEventListener('resize', function () {
+                chart.resize();
+            });
+            
+            // 确保图表完全渲染
+            setTimeout(() => {
+                chart.resize();
+            }, 100);
+        }
+        
+        // 默认显示四川都江堰项目
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart(projectData.sichuan);
+        });
+    </script>
+</body>
+</html>

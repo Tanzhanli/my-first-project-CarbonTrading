@@ -1,0 +1,533 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于竹韵碳汇通</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* ======= 全局基础样式 ======= */
+    :root {
+      --primary-color: #2e7d32;
+      --primary-light: #81c784;
+      --primary-dark: #1b5e20;
+      --secondary-color: #81c784; /* 新增变量，用于后退按钮 hover */
+      --accent-color: #ffab00;
+      --text-color: #333;
+      --text-light: #666;
+      --bg-color: #f5f7fa;
+      --card-color: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f8f9fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* ======= 顶部导航栏 ======= */
+    header {
+      background: linear-gradient(135deg, #006400 0%, #008000 100%);
+      color: white;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 80, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+    }
+
+    /* 菜单按钮样式 - 移动端显示 */
+    .menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-right: 20px;
+      display: none;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      margin-right: auto;
+      gap: 15px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+      list-style-type: none;
+      display: flex;
+      gap: 25px;
+      margin-left: auto;
+      padding: 0;
+    }
+
+    nav ul li a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 10px 5px;
+      position: relative;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav ul li a:hover {
+      color: white;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: #a5d6a7;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    nav ul li a.active {
+      color: white;
+    }
+
+    nav ul li a.active::after {
+      width: 100%;
+    }
+
+    /* ======= 页面内容 ======= */
+    .container {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 0 20px;
+    }
+
+    /* 返回按钮 */
+    .back-button {
+      color: rgb(46, 139, 87);
+      font-size: 1.2rem;
+      margin-right: 1rem;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+
+    .back-button:hover {
+      color: var(--secondary-color);
+      transform: translateX(-3px);
+    }
+
+    .back-button i {
+      margin-right: 0.5rem;
+    }
+
+    /* 标题样式 */
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      color: #1a3b2e;
+      margin-bottom: 60px;
+      font-weight: 600;
+    }
+
+    .section-title span {
+      color: #2e8b57;
+    }
+
+    /* 特性卡片容器 */
+    .features-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    /* 单个特性卡片 */
+    .feature-card {
+      flex: 1;
+      min-width: 250px;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 图标样式 */
+    .feature-icon {
+      font-size: 48px;
+      color: #2e8b57;
+      margin-bottom: 20px;
+    }
+
+    /* 特性标题 */
+    .feature-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a3b2e;
+      margin-bottom: 15px;
+    }
+
+    /* 特性副标题 */
+    .feature-subtitle {
+      font-size: 18px;
+      color: #2e8b57;
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+
+    /* 特性描述 */
+    .feature-desc {
+      color: #666;
+      font-size: 15px;
+    }
+
+    /* ======= 页脚样式 ======= */
+    .footer-info {
+      background: linear-gradient(135deg, #1a3b2e 0%, #2e8b57 100%);
+      color: white;
+      padding: 60px 5% 30px;
+      margin-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .footer-info::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #4caf7b, #8bc34a);
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 40px;
+    }
+
+    .footer-item {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .footer-item h3 {
+      font-size: 18px;
+      margin-bottom: 20px;
+      position: relative;
+      padding-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .footer-item h3::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background-color: #4caf7b;
+    }
+
+    .footer-item a {
+      display: block;
+      color: #d1e7dd;
+      text-decoration: none;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .footer-item a:hover {
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .footer-item a i {
+      margin-right: 8px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+    }
+
+    /* 社交媒体图标特殊样式 */
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .social-links a:hover {
+      background-color: #4caf7b;
+      transform: translateY(-3px);
+    }
+
+    /* ======= 响应式设计 ======= */
+    @media (max-width: 992px) {
+      .features-container {
+        gap: 20px;
+      }
+
+      .feature-card {
+        min-width: calc(50% - 20px);
+      }
+
+      .footer-row {
+        gap: 30px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: block;
+      }
+
+      nav {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(135deg, #006400 0%, #008000 100%);
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        z-index: 999;
+      }
+
+      nav.active {
+        display: block;
+      }
+
+      nav ul {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .section-title {
+        font-size: 28px;
+        margin-bottom: 40px;
+      }
+
+      .features-container {
+        flex-direction: column;
+      }
+
+      .feature-card {
+        min-width: 100%;
+      }
+
+      .footer-row {
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .footer-item {
+        min-width: 100%;
+      }
+
+      .copyright {
+        margin-top: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 统一顶部导航栏 -->
+  <header>
+    <div class="header-container">
+      <!-- 移动端菜单按钮 -->
+      <button class="menu-btn" id="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="竹韵碳汇通Logo" style="width: 30px; height: 35px;" />
+        <h1>竹韵碳汇通</h1>
+      </div>
+      <nav id="main-nav">
+        <ul>
+          <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> 首页</a></li>
+          <li><a href="{% url 'project' %}"><i class="fas fa-tree"></i> 碳汇项目</a></li>
+          <li><a href="{% url 'buy_goods' %}"><i class="fas fa-exchange-alt"></i> 交易大厅</a></li>
+          <li><a href="{% url 'ask_center' %}"><i class="fas fa-newspaper"></i> 资讯中心</a></li>
+          <li><a href="{% url 'centerPage_01' %}"><i class="fas fa-user"></i> 会员中心</a></li>
+          <li><a href="{% url 'customer_page_01' %}" class="active"><i class="fas fa-headset"></i> 客服支持</a></li>
+          <!-- 退出链接：需配置 logout 视图，建议使用 POST 方式 -->
+{#          <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</a></li>#}
+          <li><a href="{% url 'login' %}"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 后退按钮（返回上一页） -->
+    <a class="back-button" href="javascript:history.back()" title="返回上一页">
+      <i class="fas fa-arrow-left"></i> 返回
+    </a>
+
+    <h1 class="section-title">关于<span>竹韵碳汇通</span></h1>
+
+    <div class="features-container">
+      <!-- 用户体验卡片 -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-user-check"></i>
+        </div>
+        <h3 class="feature-title">用户体验</h3>
+        <h4 class="feature-subtitle">极致用户体验</h4>
+        <p class="feature-desc">简洁直观的操作界面，流畅的交易体验，让碳汇交易触手可及</p>
+      </div>
+
+      <!-- 服务保障卡片 -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3 class="feature-title">服务保障</h3>
+        <h4 class="feature-subtitle">专业服务保障</h4>
+        <p class="feature-desc">7×24小时专业客服团队，为您提供全方位的交易支持与服务</p>
+      </div>
+
+      <!-- 客服响应卡片 -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-headset"></i>
+        </div>
+        <h3 class="feature-title">客服响应</h3>
+        <h4 class="feature-subtitle">快速响应机制</h4>
+        <p class="feature-desc">30分钟内响应客户咨询，及时解决您的各类问题</p>
+      </div>
+
+      <!-- 专业团队卡片 -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3 class="feature-title">专业团队</h3>
+        <h4 class="feature-subtitle">资深专业团队</h4>
+        <p class="feature-desc">来自环保、金融、科技领域的专家团队，确保平台专业可靠</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚部分 -->
+  <div class="footer-info">
+    <div class="footer-row">
+      <div class="footer-item">
+        <h3>关于我们</h3>
+        <a href="#">公司简介</a>
+        <a href="#">团队介绍</a>
+        <a href="#">发展历程</a>
+        <a href="#">企业文化</a>
+      </div>
+
+      <div class="footer-item">
+        <h3>帮助中心</h3>
+        <a href="#">新手指南</a>
+        <a href="#">常见问题</a>
+        <a href="#">使用教程</a>
+        <a href="#">API文档</a>
+      </div>
+
+      <div class="footer-item">
+        <h3>联系我们</h3>
+        <a href="#"><i class="fas fa-phone-alt"></i> 19102350294</a>
+        <a href="#"><i class="fas fa-envelope"></i> 3305271932@qq.com</a>
+        <a href="#"><i class="fas fa-map-marker-alt"></i> 四川省聚府路6号</a>
+        <a href="#"><i class="fas fa-clock"></i> 周一至周五 9:00-18:00</a>
+      </div>
+
+      <div class="footer-item">
+        <h3>关注我们</h3>
+        <a href="#"><i class="fab fa-weixin"></i> 微信公众号</a>
+        <a href="#"><i class="fab fa-weibo"></i> 官方微博</a>
+        <a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <a href="#"><i class="fab fa-youtube"></i> YouTube</a>
+        <div class="social-links">
+          <a href="#" title="微信"><i class="fab fa-weixin"></i></a>
+          <a href="#" title="微博"><i class="fab fa-weibo"></i></a>
+          <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="copyright">
+      © 2023 竹韵碳汇通 版权所有 | 京ICP备12345678号 | 京公网安备123456789号
+    </div>
+  </div>
+
+  <script>
+    // 移动端菜单切换
+    document.addEventListener('DOMContentLoaded', function() {
+      const menuToggle = document.getElementById('menu-toggle');
+      const mainNav = document.getElementById('main-nav');
+
+      if (menuToggle) {
+        menuToggle.addEventListener('click', function() {
+          mainNav.classList.toggle('active');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
